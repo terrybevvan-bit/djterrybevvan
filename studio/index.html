@@ -753,6 +753,7 @@
     <nav class="sb-nav">
       <div class="grp-label">Your studio</div>
       <div class="navitem" data-tool="songcreator"><span class="ico" aria-hidden="true">♫</span><span class="lbl">Song Creator</span></div>
+      <div class="navitem" data-tool="coverart"><span class="ico" aria-hidden="true">&#9639;</span><span class="lbl">Cover Art Creator</span></div>
       <div class="navitem" data-tool="prompts"><span class="ico">✦</span><span class="lbl">Prompt Mechanic</span></div>
       <div class="navitem" data-tool="lyrictimestamps"><span class="ico" aria-hidden="true">◷</span><span class="lbl">Lyric Timestamps</span></div>
       <div class="navitem on" data-tool="master"><span class="ico">◎</span><span class="lbl">Master Room</span></div>
@@ -1388,6 +1389,33 @@
       </div>
       <p id="pmStatus" role="status" aria-live="polite">Enter a reference to get started.</p>
       <section><div class="sec-body"><details id="pmConnection"><summary>AI connection</summary><p class="note">Shares your Song Creator connection. Your key stays in memory for this session. API usage is billed to your OpenAI account.</p><label class="field"><span class="cap">OpenAI API key</span><input id="pmKey" type="password" autocomplete="off" spellcheck="false" aria-label="OpenAI API key"></label><button id="pmClearKey" type="button" class="btn ghost" style="margin-top:12px">Disconnect AI</button></details></div></section>
+    </div></div>
+    <div id="panel-coverart" class="tool-panel"><div class="wrap narrow">
+      <style>
+        #panel-coverart a.btn { display:inline-flex; align-items:center; justify-content:center; text-decoration:none; font-family:var(--disp); text-transform:uppercase; letter-spacing:.06em; font-size:16px; padding:11px 20px; border:1px solid var(--edge); border-radius:5px; background:var(--panel-2); color:var(--ink); }
+        #panel-coverart a.btn:hover { border-color:var(--amber); color:var(--amber); }
+        #panel-coverart summary { cursor:pointer; }
+        #panel-coverart [hidden] { display:none; }
+      </style>
+      <header class="tool-head"><div class="brand"><div class="kicker">Release artwork</div><h2>Cover Art Creator</h2><p>Create artwork for SoundCloud and DistroKid.</p></div></header>
+      <section><div class="sec-head"><h3>Your song</h3><span class="hint">OpenAI GPT-Image-2.6 Sunburst · High quality</span></div><div class="sec-body">
+        <form id="coverArtForm">
+          <div class="grid">
+            <label class="field"><span class="cap">Song Title</span><input type="text" name="title" required maxlength="200" placeholder="Your release title"></label>
+            <label class="field"><span class="cap">Producer</span><input type="text" name="producer" required maxlength="200" value="Terry Bevvan"></label>
+          </div>
+          <label class="field" style="display:block;margin-top:18px"><span class="cap">Lyrics</span><textarea name="lyrics" maxlength="16000" rows="10" placeholder="Paste lyrics to inspire the mood and imagery. Leave blank for an instrumental."></textarea></label>
+          <details style="margin-top:18px"><summary>OpenAI connection</summary><label class="field" style="display:block;margin-top:12px"><span class="cap">OpenAI API key</span><input id="coverKey" type="password" autocomplete="off" placeholder="Use your studio connection or enter an API key" style="width:100%;padding:12px;background:var(--panel-2);color:var(--ink);border:1px solid var(--edge);border-radius:6px"></label><p class="hint">Uses your studio AI connection or a configured server key. Keys stay in memory for this session. Generation uses paid OpenAI API credits.</p></details>
+          <div class="output-bar"><button class="btn" id="coverGenerate" type="submit">Create cover art</button></div>
+          <p id="coverStatus" role="status" aria-live="polite">Your title and producer appear on the cover. Lyrics guide the visuals.</p>
+        </form>
+      </div></section>
+      <section id="coverResults" hidden><div class="sec-head"><h3>Your cover art</h3></div><div class="sec-body">
+        <img id="coverPreview" alt="Generated cover art" style="display:block;width:100%;max-width:540px;aspect-ratio:1;object-fit:contain;border-radius:8px;margin:0 auto 20px">
+        <div class="output-bar"><a class="btn" id="coverSoundcloud">Download SoundCloud JPG</a><a class="btn" id="coverDistrokid">Download DistroKid JPG</a></div>
+        <p class="hint">SoundCloud: 1600 × 1600, under 2 MB. DistroKid: 3000 × 3000. RGB JPEGs resized from the generated 1024 × 1024 image.</p>
+        <p class="hint">Check spelling and image details before uploading. Cover credits should match your release metadata; store approval depends on the artwork content.</p>
+      </div></section>
     </div></div>
     <div id="panel-songcreator" class="tool-panel">
       <iframe id="songCreatorFrame" title="Song Creator — Bevvan’s Studio" data-src="/studio/song-creator/index.html" allow="clipboard-write" style="display:block;width:100%;height:calc(100dvh - 16px);min-height:640px;border:0;border-radius:12px;background:#0c121a"></iframe>
@@ -2349,6 +2377,7 @@
   const panels = {
     prompts: document.getElementById('panel-prompts'),
     songcreator: document.getElementById('panel-songcreator'),
+    coverart: document.getElementById('panel-coverart'),
     lyrictimestamps: document.getElementById('panel-lyrictimestamps'),
     fixroom: document.getElementById('panel-fixroom'),
     builder: document.getElementById('panel-builder'),
@@ -2361,7 +2390,7 @@
     cheat: document.getElementById('panel-cheat'),
     trends: document.getElementById('panel-trends'),
   };
-  const titles = { builder:'Track Builder', soundcloud:'SoundCloud Desc', master:'Master Room', djedit:'DJ Edit', styles:'EDM Style Library', saved:'Saved Tracks', cheat:'Genre Cheat-Sheet', trends:'Genre Trends' };
+  const titles = { coverart:'Cover Art Creator', builder:'Track Builder', soundcloud:'SoundCloud Desc', master:'Master Room', djedit:'DJ Edit', styles:'EDM Style Library', saved:'Saved Tracks', cheat:'Genre Cheat-Sheet', trends:'Genre Trends' };
   const sidebar = document.getElementById('sidebar');
   const backdrop = document.getElementById('backdrop');
 
@@ -5957,5 +5986,6 @@ window.STYLES=[
 
 <script src="/studio/prompt-mechanic.js"></script>
 <script src="/studio/stem-prompts.js"></script>
+<script src="/studio/cover-art.js"></script>
 <script src="/studio/studio.js"></script></body>
 </html>

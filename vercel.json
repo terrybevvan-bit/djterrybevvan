@@ -17,6 +17,9 @@
     },
     "api/song-creator/trends.ts": {
       "maxDuration": 150
+    },
+    "api/song-creator/cover-art.ts": {
+      "maxDuration": 240
     }
   }
 }
