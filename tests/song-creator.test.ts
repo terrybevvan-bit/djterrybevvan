@@ -3,8 +3,21 @@ import { test } from 'node:test';
 import { POST as generate } from '../api/song-creator/generate';
 import { POST as chat } from '../api/song-creator/chat';
 import middleware from '../middleware';
-import { djStyle, profiles } from '../song-creator/lib/studio-profiles';
+import { djStyle, profiles, sunoSettingsText, type Genre } from '../song-creator/lib/studio-profiles';
 import { ideaPool } from '../song-creator/lib/studio-ideas';
+
+test('Each genre exports its Suno settings separately from the style prompt', () => {
+  for (const genre of Object.keys(profiles) as Genre[]) {
+    const { suno, style } = profiles[genre];
+    for (const percent of [suno.weirdness, suno.styleInfluence]) {
+      assert.ok(Number.isInteger(percent) && percent >= 0 && percent <= 100, genre);
+    }
+    assert.ok(['Off', 'Normal', 'High', 'Extra', 'Max'].includes(suno.variety), genre);
+    assert.equal(sunoSettingsText(genre),
+      `Weirdness ${suno.weirdness}% · Style Influence ${suno.styleInfluence}% · Variety ${suno.variety}`);
+    assert.doesNotMatch(djStyle(style), /weirdness|style influence|variety/i);
+  }
+});
 
 test('Electro House keeps the full riff and drop directions with either DJ intro', () => {
   const { style } = profiles.electro;

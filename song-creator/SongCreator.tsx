@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { profiles, writingBrief, coverBrief, djStyle, type IntroBars, type Genre } from "@/lib/studio-profiles";
+import { profiles, sunoSettings, sunoSettingsText, writingBrief, coverBrief, djStyle, type IntroBars, type Genre } from "@/lib/studio-profiles";
 import { StudioChat } from "@/components/studio-chat";
 import { apiPath } from "@/lib/api-path";
 import { drawIdeas } from "@/lib/studio-ideas";
@@ -30,7 +30,9 @@ export default function Home() {
   const [busy, setBusy] = useState(""); const [notice, setNotice] = useState(""); const [error, setError] = useState("");
   const controller = useRef<AbortController | null>(null); const sequence = useRef(0);
   const style = song?.style || djStyle(profile.style, introBars);
-  const brief = writingBrief(genre, idea, introBars);
+  const settingsText = sunoSettingsText(genre);
+  const settingsBlock = `RECOMMENDED SUNO SETTINGS\n${settingsText}`;
+  const brief = `${writingBrief(genre, idea, introBars)}\n\nInclude these settings separately from the style and lyrics.\n${settingsBlock}`;
   const cover = song?.cover || coverBrief(genre, idea);
   useEffect(()=>{
     window.loadSongCreatorTrack=track=>{
@@ -91,10 +93,10 @@ export default function Home() {
   function edit(field: keyof Song, value: string) { setNotice(""); if (song) setSong({ ...song, [field]: value }); }
   function copyForSuno() {
     if (!song) return;
-    const bundle = `Create a song in Suno using the title, style, and lyrics below. Preserve the lyrics and bracketed arrangement directions.\n\nTITLE\n${song.title}\n\nSTYLE\n${song.style}\n\nLYRICS\n${song.lyrics}`;
+    const bundle = `Create a song in Suno using the title, style and lyrics below. Apply the recommended settings where supported. Preserve the lyrics and bracketed arrangement directions.\n\nTITLE\n${song.title}\n\n${settingsBlock}\n\nSTYLE\n${song.style}\n\nLYRICS\n${song.lyrics}`;
     void copy(bundle, "Copied for Suno.");
   }
-  function downloadText() { if (!song) return; const blob = new Blob([`${song.title}\nTerry Bevvan\n\nSTYLE\n${song.style}\n\nLYRICS\n${song.lyrics}\n\nCOVER BRIEF\n${song.cover}`], { type: "text/plain;charset=utf-8" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = `${song.title.replace(/[^a-z0-9 -]/gi, "").slice(0,80) || "song"}.txt`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
+  function downloadText() { if (!song) return; const blob = new Blob([`${song.title}\nTerry Bevvan\n\n${settingsBlock}\n\nSTYLE\n${song.style}\n\nLYRICS\n${song.lyrics}\n\nCOVER BRIEF\n${song.cover}`], { type: "text/plain;charset=utf-8" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = `${song.title.replace(/[^a-z0-9 -]/gi, "").slice(0,80) || "song"}.txt`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
   return <main className={`studio ${genre}-mode`}>
     <header className="topbar"><div className="brand"><span className="brand-icon"><Waves size={23}/></span><span>BEVVAN’S <b>STUDIO</b></span></div><div className="header-right"><Button variant="outline" onClick={() => setConnect(!connect)}><KeyRound/> {key ? "AI connection" : "Connect AI"}</Button></div></header>
     <div className="genre-bar"><div role="group" aria-label="Music style" className="genre-switch">{(Object.keys(profiles) as Genre[]).map(mode => <Button key={mode} variant="ghost" aria-pressed={genre === mode} disabled={!!busy} onClick={() => switchGenre(mode)}>{profiles[mode].name}</Button>)}</div><span>{profile.banner}</span></div>
@@ -102,6 +104,17 @@ export default function Home() {
     <div className="workspace">
       <aside className="composer"><div className="eyebrow">YOUR PERSONAL SONGWRITING ROOM</div><h1>Start with<br/><em>{profile.headline}</em></h1><p className="intro">{profile.intro}</p>
       <div className="profile"><Music2 size={19}/><div><strong>{profile.label}</strong><span>{profile.detail}</span></div></div>
+      <section className="suno-settings" aria-label="Recommended Suno settings">
+        <div className="settings-heading">
+          <h2>Suggested Suno settings</h2>
+          <button type="button" aria-label="Copy Suno settings" onClick={() => copy(settingsText, "Settings copied.")}>
+            <Copy size={14}/>{notice === "Settings copied." ? "Copied" : "Copy"}
+          </button>
+        </div>
+        <dl>{sunoSettings(genre).map(([label, value]) => (
+          <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+        ))}</dl>
+      </section>
       <label htmlFor="idea">What’s the song about?</label><Textarea id="idea" className="idea" placeholder={profile.placeholder} maxLength={3000} value={idea} disabled={!!busy} onChange={e => {setIdea(e.target.value); setError("");}}/>
       <div className="input-foot"><span>A few honest sentences is enough.</span><span>{idea.length}/3000</span></div>
       <div className="seeds"><div className="seeds-heading"><span>NEED A STARTING POINT?</span><button type="button" className="refresh-ideas" disabled={!!busy} onClick={refreshIdeas}><RefreshCw size={14}/>Refresh ideas</button></div><div aria-live="polite" aria-label="Song idea suggestions">{visibleIdeas.map((seed, i) => <button key={seed} disabled={!!busy} onClick={() => selectIdea(seed)}><span>0{i+1}</span>{seed}<ArrowUpRight size={15}/></button>)}</div></div>
@@ -113,12 +126,12 @@ export default function Home() {
       <p className="small-note">Lyrics + Suno style prompt. Cover art is optional.<br/>No API key? Use the writing brief in ChatGPT.</p>
       </aside>
       <section className="output"><div className="output-heading"><div><div className="eyebrow">THE SESSION</div><h2>{song ? song.title : "Your next track"}</h2></div><Button variant="ghost" onClick={reset}><RotateCcw/>New song</Button></div>
-      {song && <div className="suno-copy"><Button onClick={copyForSuno} disabled={!!busy || !song.title.trim() || !song.style.trim() || !song.lyrics.trim()}><Copy/>{notice === "Copied for Suno." ? "Copied for Suno" : "Copy for Suno"}</Button><p>Title + style + lyrics, including your edits. Paste into a chat with Suno connected. In Suno Custom mode, use the matching fields.</p></div>}
+      {song && <div className="suno-copy"><Button onClick={copyForSuno} disabled={!!busy || !song.title.trim() || !song.style.trim() || !song.lyrics.trim()}><Copy/>{notice === "Copied for Suno." ? "Copied for Suno" : "Copy for Suno"}</Button><p>Copies the title, style, lyrics and recommended settings for a Suno-connected chat.</p></div>}
       <div className="song-save"><Button variant="outline" disabled={!!busy||(!song&&!idea.trim())} onClick={saveTrack}>{savedId?'Update saved track':'Save to Saved Tracks'}</Button><p>Keep your song or idea on this browser after refreshing. Reopen it from Saved Tracks. Your API key is never saved.</p></div>
       <div aria-live="polite">{error && <p className="message error" role="alert">{error}</p>}{notice && <p className="message">{notice}</p>}</div>
       <Tabs value={tab} onValueChange={setTab}><TabsList className="studio-tabs"><TabsTrigger value="lyrics">01 &nbsp; Lyrics</TabsTrigger><TabsTrigger value="style">02 &nbsp; Style prompt</TabsTrigger><TabsTrigger value="cover">03 &nbsp; Cover art</TabsTrigger></TabsList>
       <TabsContent value="lyrics">{song ? <div className="written"><div className="actions"><Button variant="outline" onClick={() => copy(song.lyrics)}><Copy/>Copy lyrics</Button><Button variant="ghost" onClick={downloadText}><Download/>Download song</Button></div><label htmlFor="title">Track title</label><Input id="title" value={song.title} onChange={e => edit("title",e.target.value)}/><label htmlFor="lyrics" className="sr-only">Lyrics</label><Textarea id="lyrics" className="lyrics" value={song.lyrics} onChange={e => edit("lyrics",e.target.value)}/></div> : <div className="empty"><span className="empty-icon"><Music2 size={33} strokeWidth={1}/></span><div className="eyebrow">WORDS INTO WAVES</div><h3>{busy === "song" ? "Finding the words…" : "Every track begins somewhere."}</h3><p>{busy === "song" ? `Writing original ${profile.name} lyrics, a style prompt and a cover concept from your idea.` : "Leave your idea in the idea field. Your lyrics, hook and arrangement will take shape here."}</p><div className="structure"><span>DJ INTRO</span><i/><span>STORY</span><i/><span>RELEASE</span><i/><span>DJ OUTRO</span></div></div>}</TabsContent>
-      <TabsContent value="style"><div className="written"><div className="actions"><span className="eyebrow">SUNO-READY SOUND</span><Button variant="outline" onClick={() => copy(style, "Prompt copied.")}><Copy/>{notice === "Prompt copied." ? "Prompt copied" : "Copy prompt"}</Button></div><label htmlFor="style">{song ? "Your track’s style" : "Your signature starting sound"}</label><Textarea id="style" className="style-text" value={style} readOnly={!song} onChange={e => edit("style",e.target.value)}/><div className="arrangement"><Waves/><div><h3>{profile.arrangementTitle}</h3><p>{introBars}-bar drums-only DJ intro, 32-bar instrumental outro, sparse vocals and {profile.breakdown}.</p><p className="small-note">Suno may interpret arrangement directions loosely. Exact bar counts aren’t guaranteed.</p></div></div></div></TabsContent>
+      <TabsContent value="style"><div className="written"><div className="actions"><span className="eyebrow">SUNO-READY SOUND</span><Button variant="outline" onClick={() => copy(style, "Prompt copied.")}><Copy/>{notice === "Prompt copied." ? "Prompt copied" : "Copy prompt"}</Button></div><label htmlFor="style">{song ? "Your track’s style" : "Your signature starting sound"}</label><Textarea id="style" className="style-text" value={style} readOnly={!song} onChange={e => edit("style",e.target.value)}/><p className="small-note">{settingsText}</p><div className="arrangement"><Waves/><div><h3>{profile.arrangementTitle}</h3><p>{introBars}-bar drums-only DJ intro, 32-bar instrumental outro, sparse vocals and {profile.breakdown}.</p><p className="small-note">Suno may interpret arrangement directions loosely. Exact bar counts aren’t guaranteed.</p></div></div></div></TabsContent>
       <TabsContent value="cover"><div className="written"><div className="actions"><span className="eyebrow">THE VISUAL FEELING</span><Button variant="outline" onClick={() => copy(cover)}><Copy/>Copy art prompt</Button></div>{art ? <img className="cover-image" src={art} alt={`Generated cover for ${song?.title || "your song"}`}/> : <div className="art-empty"><ImagePlus size={35} strokeWidth={1}/><h3>A sleeve for your sound.</h3><p>Square artwork with Terry Bevvan branding.<br/>Generate your song first to include its title.</p></div>}<label htmlFor="cover">Cover direction</label><Textarea id="cover" value={cover} readOnly={!song} onChange={e => edit("cover",e.target.value)} className="cover-text"/><div className="actions bottom"><Button disabled={!!busy || !song} onClick={() => generate("art")}>{busy === "art" ? <LoaderCircle className="spin"/> : <ImagePlus/>}{busy === "art" ? "Creating cover…" : art ? "Create another cover" : "Create cover art"}</Button>{art && <a className="download-link" download="terry-bevvan-cover.png" href={art}><Download size={16}/>Download PNG</a>}</div><p className="small-note">1024 × 1024 PNG. Artwork generation uses your API connection.</p></div></TabsContent>
       </Tabs>
       <StudioChat key={chatSession} apiKey={key} genre={genre} introBars={introBars} idea={idea} song={song} locked={!!busy} onConnect={()=>setConnect(true)} onApply={next=>{sequence.current++;controller.current?.abort();setSong(next);setArt("");setTab("lyrics");setNotice("Chat edits applied to your song.");}} onCopy={copyForSuno}/>

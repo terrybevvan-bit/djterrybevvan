@@ -17,6 +17,7 @@ export function djStyle(sound: string, introBars: IntroBars = 16) {
 export type Genre = keyof typeof profiles;
 export const profiles = {
   melodic: {
+    suno: { weirdness: 30, styleInfluence: 80, variety: "Normal" },
     banner: "EMOTIONAL VOCALS · ATMOSPHERIC TEXTURES", arrangementTitle: "Space to mix. Space to feel.",
     name: "Melodic House", label: "RÜFÜS-inspired melodic house", detail: "Atmospheric · emotional · 122 BPM",
     headline: "a feeling.", intro: "Turn what’s on your mind into a song worth getting lost in.",
@@ -28,6 +29,7 @@ export const profiles = {
     theme: "emotional connection and distance", breakdown: "two spacious emotional breakdowns", footer: "Made for the moments between holding on and letting go."
   },
   latin: {
+    suno: { weirdness: 25, styleInfluence: 85, variety: "Normal" },
     banner: "SPANISH VOCALS · LATIN PERCUSSION", arrangementTitle: "Room for rhythm. Room to move.",
     name: "Latin House", label: "Latin house · club grooves", detail: "Percussive · sensual · 126 BPM",
     headline: "a rhythm.", intro: "Give your story a Latin pulse. A little heat, a deep groove, a hook that stays.",
@@ -39,6 +41,7 @@ export const profiles = {
     theme: "freedom on a late-night dance floor", breakdown: "two spacious percussion-led breakdowns", footer: "A little heat. A deep groove. Your story."
   } ,
   tech: {
+    suno: { weirdness: 35, styleInfluence: 85, variety: "Normal" },
     banner: "RAP · SPOKEN WORD · CLUB GROOVES", arrangementTitle: "Hip-hop attitude. Tech-house pulse.",
     name: "Hip-Hop Tech House", label: "Tech house · hip-hop attitude", detail: "Rolling bass · spoken hooks · 128 BPM",
     headline: "a punchline.", intro: "A club story, a little swagger, or something ridiculous. Put it on a heavy groove.",
@@ -50,6 +53,7 @@ export const profiles = {
     theme: "a cheeky late-night club story", breakdown: "two spacious groove-led breakdowns with short spoken or rap setups", footer: "A heavy groove. A little attitude. Nothing to prove."
   } ,
   summit: {
+    suno: { weirdness: 25, styleInfluence: 90, variety: "Off" },
     banner: "VOCAL HOOKS · EUPHORIC CLUB ENERGY", arrangementTitle: "Build the tension. Feel the release.",
     name: "John Summit", label: "John Summit–inspired house", detail: "Driving · euphoric · 128 BPM",
     headline: "a rush.", intro: "Turn a late-night feeling into a big vocal hook, a driving groove and a euphoric release.",
@@ -61,6 +65,7 @@ export const profiles = {
     theme: "late-night connection and euphoric release", breakdown: "two spacious vocal-and-pad breakdowns building into driving melodic drops", footer: "Late-night tension. First-light release. Your sound."
   } ,
   hugel: {
+    suno: { weirdness: 30, styleInfluence: 90, variety: "Off" },
     banner: "LATIN / AFRO PERCUSSION · HYPNOTIC HOOKS", arrangementTitle: "Let the percussion lead.",
     name: "HUGEL", label: "HUGEL-inspired Latin / Afro house", detail: "Hypnotic · sun-warmed · 124 BPM",
     headline: "a pulse.", intro: "A hypnotic vocal, warm bass and layered percussion. Give the night a little heat.",
@@ -72,6 +77,7 @@ export const profiles = {
     theme: "a slow-burning dance-floor connection", breakdown: "two spacious percussion-led breakdowns with sparse vocal responses", footer: "Warm bass. Hypnotic percussion. Your own rhythm."
   } ,
   cali: {
+    suno: { weirdness: 25, styleInfluence: 90, variety: "Normal" },
     banner: "CALI HEAT · SPANISH HOOKS · DANCEFLOOR ENERGY", arrangementTitle: "Turn up the heat. Keep it moving.",
     name: "Cali Latin House", label: "Cali, Colombia · dancefloor heat", detail: "Upbeat · sensual · 128 BPM",
     headline: "a spark.", intro: "Hot Cali nights. Playful Spanish hooks. A house groove that keeps your body moving.",
@@ -83,6 +89,7 @@ export const profiles = {
     theme: "playful chemistry on a hot Cali dance floor", breakdown: "two percussion-led breakdowns with rhythmic piano accents", footer: "Cali heat. Playful chemistry. One more dance."
   } ,
   underground: {
+    suno: { weirdness: 30, styleInfluence: 95, variety: "Off" },
     banner: "AFTER HOURS · SPARSE HOOKS · DIRTY GROOVES", arrangementTitle: "Build the tension. Let the bass answer.",
     name: "Underground Tech House", label: "Underground tech house · after hours", detail: "Dark · hypnotic · 128 BPM",
     headline: "an obsession.", intro: "One hook that won’t leave. A slow climb in tension. A dirty groove deep into the after hours.",
@@ -94,6 +101,7 @@ export const profiles = {
     theme: "a hypnotic encounter deep in the after hours", breakdown: "two dark spacious breakdowns, the final one rising to a climactic build and a dirty controlled drop", footer: "Less talk. More tension. Deep into the after hours."
   } ,
   camelphat: {
+    suno: { weirdness: 35, styleInfluence: 90, variety: "Off" },
     banner: "HAUNTING HOOKS · DEEP PROGRESSIVE GROOVES", arrangementTitle: "Let the tension unfold.",
     name: "CamelPhat", label: "CamelPhat-inspired melodic / progressive house", detail: "Dark · immersive · 124 BPM",
     headline: "a deeper pull.", intro: "A haunting hook, a hypnotic bassline, and tension that unfolds slowly into release.",
@@ -105,6 +113,7 @@ export const profiles = {
     theme: "an unexplained late-night connection", breakdown: "two atmospheric breakdowns with evolving arpeggios and a climactic final build", footer: "A deeper groove. A haunting hook. A slow release."
   },
   electro: {
+    suno: { weirdness: 40, styleInfluence: 90, variety: "Off" },
     banner: "2005–2012 · DIRTY BASS · CHOPPED VOCALS", arrangementTitle: "Chop the vocal. Bring back the riff.",
     name: "Electro House", label: "Electro house · 2005–2012", detail: "Dirty saw bass · fidget bounce · 128 BPM",
     headline: "a riff.", intro: "Give me a line the crowd can sing back. Let the bass finish the sentence.",
@@ -121,6 +130,19 @@ export const profiles = {
   }
 } as const;
 export const naturalLyricDirection = `Write lyrics that sound like a real person talking or singing, not a rhyming exercise. Prioritize meaning, character and natural cadence over rhyme. Avoid automatic AA/BB couplets, predictable end-rhyme chains and a rhyme on every line. Mix unrhymed lines with occasional slant rhymes or internal rhymes; vary line lengths while keeping them singable over the groove. Never twist syntax, add filler or choose an unnatural word just to complete a rhyme. Build memorable hooks through rhythm, repetition and a clear emotional or comic idea. Use small believable actions, observations and conversational details grounded in the user's story. Avoid stock dance lyrics such as "rhythm's our guide", "in the groove we glide", "more and more", "dusk till dawn", "feel alive" and "lost in the sound", unless the user explicitly asks to keep a phrase. For Spanish, write idiomatically rather than translating English phrasing; avoid strings of easy -ar or -ón endings. For rap, preserve flow and occasional internal or multisyllabic rhymes without forcing every pair of lines into matching endings. Before returning the lyrics, silently revise any verse that reads like a sequence of neat rhyming couplets or generic slogans. Preserve intentional hook repetition. Return only the finished song, not the critique.`;
+
+export function sunoSettings(genre: Genre) {
+  const { weirdness, styleInfluence, variety } = profiles[genre].suno;
+  return [
+    ["Weirdness", `${weirdness}%`],
+    ["Style Influence", `${styleInfluence}%`],
+    ["Variety", variety],
+  ] as const;
+}
+
+export function sunoSettingsText(genre: Genre) {
+  return sunoSettings(genre).map(([label, value]) => `${label} ${value}`).join(" · ");
+}
 
 export function writingBrief(genre: Genre, idea: string, introBars: IntroBars = 16) {
   const p = profiles[genre];
