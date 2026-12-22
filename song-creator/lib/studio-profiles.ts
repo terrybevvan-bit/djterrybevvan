@@ -14,9 +14,10 @@ export function djStyle(sound: string, introBars: IntroBars = 16) {
   return structure + (sound.length > available ? trimmed.slice(0, end) : sound);
 }
 
-export type Genre = "melodic" | "latin" | "tech" | "summit" | "hugel" | "cali" | "underground" | "camelphat";
+export type Genre = keyof typeof profiles;
 export const profiles = {
   melodic: {
+    banner: "EMOTIONAL VOCALS · ATMOSPHERIC TEXTURES", arrangementTitle: "Space to mix. Space to feel.",
     name: "Melodic House", label: "RÜFÜS-inspired melodic house", detail: "Atmospheric · emotional · 122 BPM",
     headline: "a feeling.", intro: "Turn what’s on your mind into a song worth getting lost in.",
     placeholder: "A person. A memory. Something you never got to say…",
@@ -27,6 +28,7 @@ export const profiles = {
     theme: "emotional connection and distance", breakdown: "two spacious emotional breakdowns", footer: "Made for the moments between holding on and letting go."
   },
   latin: {
+    banner: "SPANISH VOCALS · LATIN PERCUSSION", arrangementTitle: "Room for rhythm. Room to move.",
     name: "Latin House", label: "Latin house · club grooves", detail: "Percussive · sensual · 126 BPM",
     headline: "a rhythm.", intro: "Give your story a Latin pulse. A little heat, a deep groove, a hook that stays.",
     placeholder: "A late-night connection. Dancing for yourself. Letting everything go…",
@@ -37,6 +39,7 @@ export const profiles = {
     theme: "freedom on a late-night dance floor", breakdown: "two spacious percussion-led breakdowns", footer: "A little heat. A deep groove. Your story."
   } ,
   tech: {
+    banner: "RAP · SPOKEN WORD · CLUB GROOVES", arrangementTitle: "Hip-hop attitude. Tech-house pulse.",
     name: "Hip-Hop Tech House", label: "Tech house · hip-hop attitude", detail: "Rolling bass · spoken hooks · 128 BPM",
     headline: "a punchline.", intro: "A club story, a little swagger, or something ridiculous. Put it on a heavy groove.",
     placeholder: "Lost something in the club? Just here for the DJ? Give me a story, a rap idea or a funny hook…",
@@ -47,6 +50,7 @@ export const profiles = {
     theme: "a cheeky late-night club story", breakdown: "two spacious groove-led breakdowns with short spoken or rap setups", footer: "A heavy groove. A little attitude. Nothing to prove."
   } ,
   summit: {
+    banner: "VOCAL HOOKS · EUPHORIC CLUB ENERGY", arrangementTitle: "Build the tension. Feel the release.",
     name: "John Summit", label: "John Summit–inspired house", detail: "Driving · euphoric · 128 BPM",
     headline: "a rush.", intro: "Turn a late-night feeling into a big vocal hook, a driving groove and a euphoric release.",
     placeholder: "A magnetic connection. Losing yourself in the night. One more sunrise together…",
@@ -57,6 +61,7 @@ export const profiles = {
     theme: "late-night connection and euphoric release", breakdown: "two spacious vocal-and-pad breakdowns building into driving melodic drops", footer: "Late-night tension. First-light release. Your sound."
   } ,
   hugel: {
+    banner: "LATIN / AFRO PERCUSSION · HYPNOTIC HOOKS", arrangementTitle: "Let the percussion lead.",
     name: "HUGEL", label: "HUGEL-inspired Latin / Afro house", detail: "Hypnotic · sun-warmed · 124 BPM",
     headline: "a pulse.", intro: "A hypnotic vocal, warm bass and layered percussion. Give the night a little heat.",
     placeholder: "A slow-burning attraction. Dancing without explanation. A moment that lasts until sunrise…",
@@ -67,6 +72,7 @@ export const profiles = {
     theme: "a slow-burning dance-floor connection", breakdown: "two spacious percussion-led breakdowns with sparse vocal responses", footer: "Warm bass. Hypnotic percussion. Your own rhythm."
   } ,
   cali: {
+    banner: "CALI HEAT · SPANISH HOOKS · DANCEFLOOR ENERGY", arrangementTitle: "Turn up the heat. Keep it moving.",
     name: "Cali Latin House", label: "Cali, Colombia · dancefloor heat", detail: "Upbeat · sensual · 128 BPM",
     headline: "a spark.", intro: "Hot Cali nights. Playful Spanish hooks. A house groove that keeps your body moving.",
     placeholder: "A glance across a packed Cali dance floor. Close dancing. That one person you want another song with…",
@@ -77,6 +83,7 @@ export const profiles = {
     theme: "playful chemistry on a hot Cali dance floor", breakdown: "two percussion-led breakdowns with rhythmic piano accents", footer: "Cali heat. Playful chemistry. One more dance."
   } ,
   underground: {
+    banner: "AFTER HOURS · SPARSE HOOKS · DIRTY GROOVES", arrangementTitle: "Build the tension. Let the bass answer.",
     name: "Underground Tech House", label: "Underground tech house · after hours", detail: "Dark · hypnotic · 128 BPM",
     headline: "an obsession.", intro: "One hook that won’t leave. A slow climb in tension. A dirty groove deep into the after hours.",
     placeholder: "A whispered challenge. A strange encounter at 4 a.m. A few words you can’t get out of your head…",
@@ -87,6 +94,7 @@ export const profiles = {
     theme: "a hypnotic encounter deep in the after hours", breakdown: "two dark spacious breakdowns, the final one rising to a climactic build and a dirty controlled drop", footer: "Less talk. More tension. Deep into the after hours."
   } ,
   camelphat: {
+    banner: "HAUNTING HOOKS · DEEP PROGRESSIVE GROOVES", arrangementTitle: "Let the tension unfold.",
     name: "CamelPhat", label: "CamelPhat-inspired melodic / progressive house", detail: "Dark · immersive · 124 BPM",
     headline: "a deeper pull.", intro: "A haunting hook, a hypnotic bassline, and tension that unfolds slowly into release.",
     placeholder: "A connection you can’t explain. A secret you almost shared. A feeling that follows you home…",
@@ -95,6 +103,21 @@ export const profiles = {
     lyricDirection: "English by default; honor requested language and voice. Intimate soulful female or low male vocals suited to the idea, no imitation of a specific singer. About 100–180 words excluding directions. Short conversational verses, one haunting memorable sung hook and spacious instrumental sections. Suggest emotional ambiguity, attraction or distance only when the user's idea calls for it. Use concrete human details and natural phrasing, occasional internal or slant rhymes, never neat rhyming couplets by default. Build intensity through arrangement and hook variation rather than more words. Keep English bracketed directions for the selected DJ intro, two atmospheric breakdowns and DJ outro. Generated Suno prompts must describe musical traits without artist names, copied melodies or existing lyrics.",
     artDirection: "Original cinematic melodic-progressive-house cover with charcoal, deep indigo, muted violet and a narrow amber glow. Surreal architectural depth, fog, subtle motion and a solitary human detail grounded in the actual song. Spacious, sophisticated, mysterious late-night mood. Readable exact song title and Terry Bevvan artist name. No CamelPhat likenesses, logos, copied sleeves or extra text.",
     theme: "an unexplained late-night connection", breakdown: "two atmospheric breakdowns with evolving arpeggios and a climactic final build", footer: "A deeper groove. A haunting hook. A slow release."
+  },
+  electro: {
+    banner: "2005–2012 · DIRTY BASS · CHOPPED VOCALS", arrangementTitle: "Chop the vocal. Bring back the riff.",
+    name: "Electro House", label: "Electro house · 2005–2012", detail: "Dirty saw bass · fidget bounce · 128 BPM",
+    headline: "a riff.", intro: "Give me a line the crowd can sing back. Let the bass finish the sentence.",
+    placeholder: "Your first DJ set. A voice on the answering machine. A line you want to chop up…",
+    seeds: [
+      "It’s 2005, my first DJ set. My hands are shaking until the front row starts singing the bassline. Give the riff a two-word answer.",
+      "I keep going out because my apartment is too quiet. A low, half-sung confession over a filthy, playful electro drop.",
+      "She says she can dance to anything. I cut the drums and she keeps perfect time. Chop her last word into the bass riff."
+    ],
+    style: "2005–2012 electro house club remix, 128 BPM. Dirty, funky fidget house bounce. Punchy four-on-the-floor kick, snappy claps, open offbeat hats, swung percussion. Build the hook from a two-bar bass riff with snarling distorted saws, octave jumps and rubbery pitch bends pumping against the kick. Short squealing synth stabs answer in the gaps. Laid-back half-sung vocal hook, chopped into syncopated hits. Two filtered vocal breakdowns. Loop the last syllable, cut for one beat, slam back into kick and bass alone. Flip the riff on the second drop. No big-room supersaws or trap breaks.",
+    lyricDirection: "English by default. Honor the requested language and voice. Write 60–110 vocal words including repeats. Pull one short, original phrase from the story that sounds good both sung whole and chopped into syllables. Use two brief conversational verses and a laid-back, half-sung refrain. Let the full line hang over filtered chords in the break. Cut it short on the repeat so the bass riff finishes the rhythm. Leave long instrumental stretches for the DJ. Keep arrangement cues in English brackets. Avoid festival countdowns, artist names and borrowed lyrics or melodies.",
+    artDirection: "Original late-2000s electro house sleeve with a candid direct-flash photo, hot pink halftone ink and torn black paper. Pick one striking detail from the song. Bold, tightly set track title and Terry Bevvan in the style of a club flyer. No logos or extra text.",
+    theme: "the first time the whole club sings the bassline", breakdown: "two filtered vocal breakdowns that cut straight back to the bass riff", footer: "One beat of silence. Then that riff."
   }
 } as const;
 export const naturalLyricDirection = `Write lyrics that sound like a real person talking or singing, not a rhyming exercise. Prioritize meaning, character and natural cadence over rhyme. Avoid automatic AA/BB couplets, predictable end-rhyme chains and a rhyme on every line. Mix unrhymed lines with occasional slant rhymes or internal rhymes; vary line lengths while keeping them singable over the groove. Never twist syntax, add filler or choose an unnatural word just to complete a rhyme. Build memorable hooks through rhythm, repetition and a clear emotional or comic idea. Use small believable actions, observations and conversational details grounded in the user's story. Avoid stock dance lyrics such as "rhythm's our guide", "in the groove we glide", "more and more", "dusk till dawn", "feel alive" and "lost in the sound", unless the user explicitly asks to keep a phrase. For Spanish, write idiomatically rather than translating English phrasing; avoid strings of easy -ar or -ón endings. For rap, preserve flow and occasional internal or multisyllabic rhymes without forcing every pair of lines into matching endings. Before returning the lyrics, silently revise any verse that reads like a sequence of neat rhyming couplets or generic slogans. Preserve intentional hook repetition. Return only the finished song, not the critique.`;

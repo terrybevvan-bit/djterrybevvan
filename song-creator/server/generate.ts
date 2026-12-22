@@ -13,7 +13,7 @@ export async function POST(request: Request) {
     const body=JSON.parse(raw);
     if(!body || typeof body!=='object' || Array.isArray(body))return reply('The generation request could not be read.',400);
     const {kind,key,idea,cover,genre = "melodic", introBars = 16} = body;
-    if (genre !== "melodic" && genre !== "latin" && genre !== "tech" && genre !== "summit" && genre !== "hugel" && genre !== "cali" && genre !== "underground" && genre !== "camelphat") return Response.json({error:"Choose one of the studio styles."},{status:400});
+    if (typeof genre !== "string" || !Object.hasOwn(profiles, genre)) return Response.json({error:"Choose one of the studio styles."},{status:400});
     if (!['song','art'].includes(kind) || typeof key !== 'string' || !key.trim() || key.length > 2048 || typeof idea !== 'string' || !idea.trim() || idea.length > 3000) return Response.json({error:"Add a song idea and a valid API key."},{status:400});
     if(kind === 'art' && (typeof cover !== 'string' || !cover.trim() || cover.length > 8000)) return Response.json({error:"Add a cover direction under 8000 characters."},{status:400});
     if (introBars !== 16 && introBars !== 32) return Response.json({error:"Choose a 16- or 32-bar DJ intro."},{status:400});

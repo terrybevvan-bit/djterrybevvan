@@ -78,6 +78,17 @@ const extraIdeas: Record<Genre, string[]> = {
     'I leave the party without saying goodbye, then hear footsteps behind me. A slow progressive build and controlled release.',
     'You fall asleep on my shoulder before I can ask you to stay. Vulnerable vocals with a hypnotic bassline.'
   ],
+  electro: [
+    'The only clue on my favourite burned CD is a question mark in black marker. Give the mystery track a snarling octave riff.',
+    'I hear my ex’s ringtone in the middle of the club. Turn that false alarm into a sharp synth reply to a deadpan hook.',
+    'The cab is here. My best friend hears the first two notes and pulls me back inside. Playful vocal cuts and a rubbery bassline.',
+    'I sound braver on your voicemail than I do in person. A crooked little melody that breaks into stuttering syllables.',
+    'The DJ kills the sound and the crowd sings the synth part a little out of tune. Bring the real riff back underneath them.',
+    'We only know each other by our screen names. A shy half-sung question over a cocky, pitch-bent bass riff.',
+    'A girl writes her number on my wrist. By closing time I’m missing two digits. Let the synth fill in the blanks.',
+    'My neighbour bangs on the wall twice, right in time. Make those two knocks the answer to a cheeky spoken hook.',
+    'I hear the record I used to close with through a passing car window. A wistful vocal break, then a filthy second drop.'
+  ],
   underground: [
     'A stranger taps my shoulder and says: you heard that too? Turn that into a short unsettling spoken hook.',
     'The basement has no signal. Nobody is trying to get it back. Sparse dry vocals and a climactic filtered build.',

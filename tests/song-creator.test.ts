@@ -3,6 +3,20 @@ import { test } from 'node:test';
 import { POST as generate } from '../api/song-creator/generate';
 import { POST as chat } from '../api/song-creator/chat';
 import middleware from '../middleware';
+import { djStyle, profiles } from '../song-creator/lib/studio-profiles';
+import { ideaPool } from '../song-creator/lib/studio-ideas';
+
+test('Electro House keeps the full riff and drop directions with either DJ intro', () => {
+  const { style } = profiles.electro;
+  for (const bars of [16, 32] as const) {
+    const prompt = djStyle(style, bars);
+    assert.ok(prompt.startsWith(`${bars}-bar instrumental DJ intro`));
+    assert.match(prompt, /32-bar instrumental DJ outro/);
+    assert.match(prompt, /2005–2012 electro house.*128 BPM.*two-bar bass riff/);
+    assert.ok(prompt.endsWith(style) && prompt.length <= 1000);
+  }
+  assert.equal(new Set(ideaPool('electro')).size, 12);
+});
 
 test('Song Creator: auth, generation, chat, validation and provider failures', async () => {
   const originalFetch = globalThis.fetch;
@@ -13,6 +27,7 @@ test('Song Creator: auth, generation, chat, validation and provider failures', a
   const song = { title: 'Night Drive', lyrics: '[Verse]\nA new beginning.', style: 'Deep house', cover: 'Night skyline' };
   const body = { kind: 'song', key: 'test-api-key', idea: 'A new beginning', genre: 'melodic', introBars: 16 };
   let calls = 0;
+  let systemPrompt = '';
   const request = (payload: unknown, origin = 'https://studio.test', auth = true) => new Request('https://studio.test/api/song-creator/generate', {
     method: 'POST', headers: { 'Content-Type': 'application/json', origin,
       ...(auth ? { Authorization: 'Basic ' + btoa('admin:local-test-password') } : {}) },
@@ -22,6 +37,7 @@ test('Song Creator: auth, generation, chat, validation and provider failures', a
     globalThis.fetch = async (_url, options) => {
       calls++;
       const sent = JSON.parse(options!.body as string);
+      systemPrompt = sent.messages[0].content;
       assert.equal((options!.headers as Record<string, string>).Authorization, 'Bearer test-api-key');
       if (sent.response_format.type === 'json_schema') return Response.json({ choices: [{ finish_reason: 'stop', message: {
         content: JSON.stringify({ reply: 'Here is a darker version.', song: { ...song, title: 'After Dark' } }),
@@ -46,6 +62,10 @@ test('Song Creator: auth, generation, chat, validation and provider failures', a
     assert.equal(response.status, 200);
     assert.equal(response.headers.get('cache-control'), 'no-store');
     assert.equal((await response.json()).title, song.title);
+    response = await generate(request({ ...body, genre: 'electro', introBars: 32 }));
+    assert.equal(response.status, 200);
+    assert.ok(systemPrompt.includes(profiles.electro.style));
+    assert.ok(systemPrompt.includes(profiles.electro.lyricDirection));
     const conversation = { ...body, song, messages: [{ role: 'user', content: 'Change the title.' }] };
     response = await chat(request(conversation));
     assert.equal(response.status, 200);

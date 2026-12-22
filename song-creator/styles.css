@@ -158,6 +158,12 @@ button,a,input,textarea { touch-action:manipulation; } button { cursor:pointer; 
 .camelphat-mode .empty { background:radial-gradient(ellipse at 50% 45%,#302847 0%,transparent 70%); }
 .camelphat-mode .brand-icon { border-color:#82709e; }
 
+.electro-mode { --primary:#ff83cb; --ring:#ff83cb; }
+.electro-mode .output { background:#201725; border-color:#633852; }
+.electro-mode .empty { background:radial-gradient(ellipse at 50% 45%,#48213c 0%,transparent 70%); }
+.electro-mode .brand-icon { border-color:#bc528f; }
+@media(max-width:760px) { .genre-switch button:last-child:nth-child(odd) { grid-column:1 / -1; } }
+
 .suno-copy { margin:0 25px 20px; display:flex; align-items:center; gap:16px; }
 .suno-copy button { flex-shrink:0; }
 .suno-copy p { margin:0; color:#a7b5c4; font-size:12px; line-height:1.6; }
