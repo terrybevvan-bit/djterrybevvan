@@ -101,9 +101,19 @@ button{padding:8px}
 <section class="edit"><div><small>Sample editor</small><h2 id="selected" style="margin:6px 0"></h2><button id="preview" class="mini">▶ Audition</button></div><canvas width="620" height="156" id="wave"></canvas><div class="row" id="knobs"></div><button id="bounce">Save hit +</button></section>
 <footer><span id="status" role="status">Ready</span><span class="push" id="autosave"></span></footer>
 <input type="file" id="files" multiple hidden accept="audio/*,.aif,.aiff,.wav,.mp3,.flac"><input type="file" id="project" hidden accept=".groove,.json">
-<dialog id="info"><h2>From Windows to Logic Pro</h2><p>1. Import your own cleared drum hits. Select a lane, then click a sample name to assign it. The play icon previews the raw hit. *Format support depends on your browser. Use WAV for portability.</p><p>2. Click steps, then press Space to play or stop. Shift-click cycles hit strength. Copy a bar and paste into another. Shorter lengths hide unused bars without deleting them.</p><p>3. Save hit creates a processed WAV in your bank. Save project downloads a .groove file with your entire bank and pattern. If Save as… appears, you can choose a synced Drive folder directly. Otherwise upload the file to a permitted Drive folder, then choose Open on your Mac. Autosave stays in this browser only.</p><p>4. Save as WAV downloads the full sequence at the selected bar length. Mute and solo apply. For individual tracks, export the Logic pack and unzip it. Drag the stems to separate Logic tracks at the same start point, or map the numbered kit files to their MIDI notes in Drum Machine Designer and import the MIDI. Match the tempo and leave swing off in Logic because timing is already included.</p><button class="primary" onclick="this.closest('dialog').close()">Got it</button></dialog>
+<dialog id="info"><h2>From Windows to Logic Pro</h2><p>1. Import your own cleared drum hits. Select a lane, then click a sample name to assign it. The play icon previews the raw hit. *Format support depends on your browser. Use WAV for portability.</p><p>2. Click steps, then press Space to play or stop. Shift-click cycles hit strength. Copy a bar and paste into another. Shorter lengths hide unused bars without deleting them.</p><p>3. Save hit creates a processed WAV in your bank. Save project downloads a .groove file with your entire bank and pattern. If Save as… appears, you can choose a synced Drive folder directly. Otherwise upload the file to a permitted Drive folder, then choose Open on your Mac. Autosave stays in this browser only.</p><p>4. Save as WAV opens a preview with a download link and exports the full sequence at the selected bar length. Mute and solo apply. For individual tracks, export the Logic pack and unzip it. Drag the stems to separate Logic tracks at the same start point, or map the numbered kit files to their MIDI notes in Drum Machine Designer and import the MIDI. Match the tempo and leave swing off in Logic because timing is already included.</p><button class="primary" onclick="this.closest('dialog').close()">Got it</button></dialog>
 <dialog id="options"><h2>Export to Logic</h2><p id="summary"></p><button id="pack" class="primary">Logic pack · ZIP</button><button id="loop">Loop · WAV</button><button id="midi">Pattern · MIDI</button><p>Pack includes a stereo loop, separate stems, processed one-shots and MIDI. Muted and inactive solo lanes are excluded. WAV files are 24-bit / 48 kHz.</p><button onclick="this.closest('dialog').close()">Close</button></dialog>
 </main>
+<dialog id="wavResult" aria-labelledby="wavHeading">
+ <h2 id="wavHeading">Exporting WAV…</h2>
+ <p id="wavNote" role="status"></p>
+ <div id="wavReady" hidden>
+  <audio id="wavPlayer" controls style="width:100%"></audio>
+  <p style="overflow-wrap:anywhere"><a id="wavLink" download>Download WAV</a></p>
+  <button id="chooseWav" class="primary" hidden>Save as…</button>
+ </div>
+ <button id="dismissWav">Close</button>
+</dialog>
 <script>
 'use strict';
 const $=id=>document.getElementById(id),names=['Kick','Clap','Snare','Closed hat','Open hat','Shaker','Percussion','FX'],notes=[36,39,38,42,46,70,64,49],colors=['#cefa5f','#a3ed83','#54dbbf','#65cffc','#999dfa','#c299ff','#ff9dbe','#ffb26d'];
@@ -144,7 +154,7 @@ $('title').oninput=e=>{p.title=e.target.value;change()};$('bpm').onchange=e=>{p.
 function dataURL(blob){return new Promise((resolve,reject)=>{let f=new FileReader();f.onload=()=>resolve(f.result);f.onerror=reject;f.readAsDataURL(blob)})}
 const decode=async data=>{let b=await new OfflineAudioContext(2,1,48000).decodeAudioData(data);if(b.duration>30||b.numberOfChannels>2)throw Error('Use mono or stereo hits under 30 seconds');return b};
 function loadData(s){if(typeof s!=='string'||!/^data:[^,]*;base64,/.test(s))throw Error('Invalid sample');return decode(Uint8Array.from(atob(s.split(',')[1]),x=>x.charCodeAt(0)).buffer)}
-async function task(fn){if(busy)return;busy=true;document.querySelector('main').inert=true;stop();try{await fn()}catch(e){say('Could not finish · '+e.message)}finally{busy=false;document.querySelector('main').inert=false}}
+async function task(fn){if(busy)return;busy=true;try{document.querySelector('main').inert=true;stop();await fn()}catch(e){say('Could not finish · '+e.message)}finally{busy=false;document.querySelector('main').inert=false}}
 function add(files){task(async()=>{let n=0,skip=0;for(let f of files){say('Loading '+f.name);try{if(f.size>12000000)throw Error();let b=await decode(await f.arrayBuffer()),data=await dataURL(f);p.bank.push({name:f.name,data});buffers.push(b);n++}catch{skip++}}$('search').value='';draw();change();say(n+' added · Select a lane and click a sample name.'+(skip?' Skipped '+skip+' · use mono/stereo WAV ≤30s, ≤12 MB.':''))})}
 $('files').onchange=e=>{add([...e.target.files]);e.target.value=''};document.ondragover=e=>{e.preventDefault();$('add').classList.add('over')};document.ondragleave=()=>$('add').classList.remove('over');document.ondrop=e=>{e.preventDefault();$('add').classList.remove('over');let f=[...e.dataTransfer.files];if(f.length===1&&f[0].name.endsWith('.groove'))openFile(f[0]);else add(f)};
 function assert(ok){if(!ok)throw Error('Invalid Groove Studio project')}
@@ -176,7 +186,7 @@ if(window.showSaveFilePicker){
 }
 const rate=48000,frames=()=>Math.round(p.bars*16*tick()*rate),bytes=s=>new TextEncoder().encode(s);
 async function render(ids,single=false){let l=p.lanes[ids[0]],n=single?Math.max(1,Math.ceil(buffers[l.id].duration*(1-l.start/100)*l.tail/100/2**(l.pitch/12)*rate)):frames(),c=new OfflineAudioContext(2,n,rate);if(single)hit(c,l,127,0);else for(let i of ids){let x=p.lanes[i];for(let j=0;j<p.bars*16;j++)if(x.h[j])hit(c,x,x.h[j],(j+delay(j))*tick())}return c.startRendering()}
-function wav(b){let a=new Uint8Array(44+6*b.length),d=new DataView(a.buffer),u=(o,v)=>d.setUint32(o,v,true);a.set(bytes('RIFF'));u(4,a.length-8);a.set(bytes('WAVEfmt '),8);u(16,16);u(20,131073);u(24,rate);u(28,rate*6);u(32,1572870);a.set(bytes('data'),36);u(40,a.length-44);let ch=[b.getChannelData(0),b.getChannelData(1)],k=44;for(let j=0;j<b.length;j++)for(let i=0;i<2;i++){let val=ch[i][j];if(Math.abs(val)>1.000001)throw Error('Peak above 0 dB. Lower lane levels before exporting.');let x=Math.round(val*8388607);a[k++]=x;a[k++]=x>>8;a[k++]=x>>16}return a}
+function wav(b,scale=1){let a=new Uint8Array(44+6*b.length),d=new DataView(a.buffer),u=(o,v)=>d.setUint32(o,v,true);a.set(bytes('RIFF'));u(4,a.length-8);a.set(bytes('WAVEfmt '),8);u(16,16);u(20,131073);u(24,rate);u(28,rate*6);u(32,1572870);a.set(bytes('data'),36);u(40,a.length-44);let ch=[b.getChannelData(0),b.getChannelData(1)],k=44;for(let j=0;j<b.length;j++)for(let i=0;i<2;i++){let val=ch[i][j]*scale;if(!Number.isFinite(val)||Math.abs(val)>1)throw Error('Peak above 0 dB. Lower lane levels before exporting.');let x=Math.round(val*8388607);a[k++]=x;a[k++]=x>>8;a[k++]=x>>16}return a}
 $('bounce').onclick=()=>task(async()=>{if(p.lanes[sel].id<0)throw Error('Assign a sample first');let b=await render([sel],true);if(b.duration>30)throw Error('Trim the hit to 30 seconds');let data=await dataURL(new Blob([wav(b)],{type:'audio/wav'}));buffers.push(b);p.bank.push({name:names[sel]+' edit '+buffers.length+'.wav',data});$('search').value='';bank();change();say('Processed hit added. Original lane unchanged.')});
 // Format 0, percussion channel 10, 480 ticks per quarter. Only user-entered hits.
 function midi(ids){let events=[],tempo=Math.round(60000000/p.bpm),data=[0,255,81,3,tempo>>16,tempo>>8&255,tempo&255],last=0;
@@ -188,7 +198,72 @@ function zip(files){let parts=[],central=[],offset=0,size=0;let table=Uint32Arra
 for(let [path,a] of files){let name=bytes(path),crc=-1;for(let v of a)crc=table[(crc^v)&255]^(crc>>>8);let h=new Uint8Array(30+name.length),d=new DataView(h.buffer);d.setUint32(0,0x04034b50,true);h[4]=20;h[12]=33;d.setUint32(14,~crc,true);d.setUint32(18,a.length,true);d.setUint32(22,a.length,true);d.setUint16(26,name.length,true);h.set(name,30);parts.push(h,a);let c=new Uint8Array(46+name.length),v=new DataView(c.buffer);v.setUint32(0,0x02014b50,true);c[4]=20;c.set(h.subarray(4,30),6);v.setUint32(42,offset,true);c.set(name,46);central.push(c);offset+=h.length+a.length;size+=c.length}
 let end=new Uint8Array(22),d=new DataView(end.buffer);d.setUint32(0,0x06054b50,true);d.setUint16(8,files.length,true);d.setUint16(10,files.length,true);d.setUint32(12,size,true);d.setUint32(16,offset,true);return new Blob([...parts,...central,end],{type:'application/zip'})}
 $('export').onclick=()=>{$('summary').textContent=p.bpm+' BPM · '+p.bars+' bars · '+p.swing+'% swing';$('options').showModal()};
-$('saveWav').onclick=()=>exportSequence('loop');
+// Keep the rendered file available if the browser declines the automatic download.
+let wavUrl=null,wavBlob=null;
+const wavDialog=$('wavResult'),wavLink=$('wavLink'),player=$('wavPlayer');
+$('dismissWav').onclick=()=>wavDialog.close();
+wavDialog.onclose=()=>player.pause();
+$('chooseWav').onclick=async()=>{
+ try{
+  const file=await window.showSaveFilePicker({suggestedName:wavLink.download,
+   types:[{description:'WAV audio',accept:{'audio/wav':['.wav']}}]});
+  const stream=await file.createWritable();
+  await stream.write(wavBlob);
+  await stream.close();
+  $('wavNote').textContent='Saved '+file.name;
+ }catch(err){
+  $('wavNote').textContent=err.name==='AbortError'?'Save cancelled. The download link is still available.':'Folder access unavailable. Use the download link below.';
+ }
+};
+function scaleForWav(buffer){
+ let peak=0;
+ for(let c=0;c<2;c++){
+  const samples=buffer.getChannelData(c);
+  for(let k=0;k<samples.length;k++)peak=Math.max(peak,Math.abs(samples[k]));
+ }
+ if(!Number.isFinite(peak))throw Error('Invalid audio. Reimport the sample and try again.');
+ return peak>1?0.98/peak:1;
+}
+async function saveLoop(){
+ if(busy)return;
+ $('wavReady').hidden=true;
+ $('wavHeading').textContent='Exporting WAV…';
+ $('wavNote').textContent='Rendering '+p.bars+' bars at '+p.bpm+' BPM…';
+ wavDialog.showModal();
+ let timeout;
+ await task(async()=>{
+  try{
+   const ids=names.map((_,i)=>i).filter(i=>active(i)&&p.lanes[i].h.slice(0,p.bars*16).some(Boolean));
+   if(!ids.length)throw Error('Add steps to an unmuted lane or check your solo buttons.');
+   for(const i of ids)if(!buffers[p.lanes[i].id])throw Error('Choose a sample for '+names[i]+' or mute that lane.');
+   const buffer=await Promise.race([render(ids),new Promise((_,reject)=>{
+    timeout=setTimeout(()=>reject(Error('Rendering timed out. Save your project and reopen it in Chrome or Edge.')),20000);
+   })]);
+   if(!wavDialog.open)return;
+   const scale=scaleForWav(buffer);
+   wavBlob=new Blob([wav(buffer,scale)],{type:'audio/wav'});
+   if(wavUrl)URL.revokeObjectURL(wavUrl);
+   wavUrl=URL.createObjectURL(wavBlob);
+   player.src=wavUrl;
+   wavLink.href=wavUrl;
+   wavLink.download=(p.title.trim().replace(/[^a-z0-9_-]+/ig,'_')||'Groove')+'_'+p.bpm+'bpm.wav';
+   wavLink.textContent='Download '+wavLink.download;
+   $('chooseWav').hidden=typeof window.showSaveFilePicker!=='function';
+   $('wavReady').hidden=false;
+   $('wavHeading').textContent='WAV ready';
+   $('wavNote').textContent='24-bit stereo · 48 kHz · '+(buffer.length/rate).toFixed(2)+' s. '+
+    (scale<1?'Export level reduced '+(-20*Math.log10(scale)).toFixed(1)+' dB to avoid clipping. ':'')+
+    'Check Downloads. If the file is missing, use the link below or right-click it and choose Save link as.';
+   say('WAV ready · '+wavLink.download);
+   try{wavLink.click()}catch{ /* The visible link remains available. */ }
+  }catch(e){
+   $('wavHeading').textContent='Could not export WAV';
+   $('wavNote').textContent=e.message;
+   say(e.message);
+  }finally{clearTimeout(timeout)}
+ });
+}
+$('saveWav').onclick=saveLoop;
 for(const mode of ['pack','loop','midi']){
  $(mode).onclick=()=>{
   $('options').close();
@@ -196,7 +271,8 @@ for(const mode of ['pack','loop','midi']){
  };
 }
 function exportSequence(mode){
- return task(async()=>{let ids=names.map((_,i)=>i).filter(i=>active(i)&&p.lanes[i].h.slice(0,p.bars*16).some(Boolean));if(!ids.length)throw Error('Add steps to an audible lane first');if(mode==='midi')return save(new Blob([midi(ids)]),'.mid');for(let i of ids)if(p.lanes[i].id<0)throw Error('Assign a hit to '+names[i]);say('Rendering audio…');let mix=wav(await render(ids));if(mode==='loop')return save(new Blob([mix],{type:'audio/wav'}),'.wav');let files=[['Loop.wav',mix],['Pattern.mid',midi(ids)],['Logic.txt',bytes('Tempo '+p.bpm+' BPM. '+p.bars+' bars in 4/4. Swing included. Import stems together at the same start OR map kit hits by MIDI note number in Drum Machine Designer and drag Pattern.mid onto the instrument. Use one-shot playback. Avoid playing the full loop over the stems. Long hits end at the loop boundary.\n'+ids.map(i=>notes[i]+' '+names[i]+' from '+p.bank[p.lanes[i].id].name).join('\n'))]];for(let i of ids){files.push(['Stems/'+names[i]+'.wav',wav(await render([i]))],['Kit/'+notes[i]+' '+names[i]+'.wav',wav(await render([i],true))])}save(zip(files),'.zip')})};
+ if(mode==='loop')return saveLoop();
+ return task(async()=>{let ids=names.map((_,i)=>i).filter(i=>active(i)&&p.lanes[i].h.slice(0,p.bars*16).some(Boolean));if(!ids.length)throw Error('Add steps to an audible lane first');if(mode==='midi')return save(new Blob([midi(ids)]),'.mid');for(let i of ids)if(p.lanes[i].id<0)throw Error('Assign a hit to '+names[i]);say('Rendering audio…');let mix=wav(await render(ids));let files=[['Loop.wav',mix],['Pattern.mid',midi(ids)],['Logic.txt',bytes('Tempo '+p.bpm+' BPM. '+p.bars+' bars in 4/4. Swing included. Import stems together at the same start OR map kit hits by MIDI note number in Drum Machine Designer and drag Pattern.mid onto the instrument. Use one-shot playback. Avoid playing the full loop over the stems. Long hits end at the loop boundary.\n'+ids.map(i=>notes[i]+' '+names[i]+' from '+p.bank[p.lanes[i].id].name).join('\n'))]];for(let i of ids){files.push(['Stems/'+names[i]+'.wav',wav(await render([i]))],['Kit/'+notes[i]+' '+names[i]+'.wav',wav(await render([i],true))])}save(zip(files),'.zip')})};
 draw();say('Import your first drum hit to begin.');
 try{let req=indexedDB.open('bevvanGroove1',1);req.onupgradeneeded=()=>req.result.createObjectStore('data');req.onsuccess=()=>{db=req.result;let r=db.transaction('data').objectStore('data').get('last');r.onsuccess=()=>{if(!revision&&!busy&&r.result)task(()=>restore(r.result))}};req.onerror=()=>say('Local storage unavailable. Use Save project.')}catch{say('Use Save project to keep changes.')}
 window.addEventListener('pagehide',()=>{if(revision&&db)persist();stop()});
