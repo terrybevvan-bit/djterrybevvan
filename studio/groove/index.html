@@ -105,8 +105,8 @@ button{padding:8px}
 @media(max-width:700px){#mix:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <main>
-<header><div class="logo"><i></i><i></i><i></i><i></i></div><div class="brand"><h1>Groove Studio <small style="color:var(--acid)">V2</small></h1><small>Terry Bevvan</small></div><span class="push"></span><button id="fresh">New</button><button id="open">Open</button><button hidden id="folder" title="Save to a folder, including a synced Drive folder">Save as…</button><button id="save">Save project ↓</button><button id="export" class="primary">Export to Logic ↗</button></header>
-<div class="rack"><input id="title" aria-label="Project name" value="Untitled groove" maxlength="45"><button class="primary" id="play">▶ Play</button><button id="saveWav" title="Download all selected bars as a 24-bit stereo WAV">Save as WAV ↓</button><span id="clock">1.01</span><label><input id="bpm" type="number" min="50" max="220" value="126"><small>BPM</small></label><label><small id="sw">Swing 0%</small><input type="range" id="swing" min="0" max="60" value="0"></label><select id="length" aria-label="Pattern length"><option value="1">1 bar</option><option value="2">2 bars</option><option selected value="4">4 bars</option><option value="8">8 bars</option></select><button class="push" id="help">Quick guide</button></div>
+<header><div class="logo"><i></i><i></i><i></i><i></i></div><div class="brand"><h1>Groove Studio <small style="color:var(--acid)">V2.1</small></h1><small>Terry Bevvan</small></div><span class="push"></span><button id="fresh">New</button><button id="open">Open project</button><button hidden id="folder" title="Save to a folder, including a synced Drive folder">Save as…</button><button id="save">Save project ↓</button><button id="export" class="primary">Export to Logic ↗</button></header>
+<div id="notice" hidden role="status" style="margin-top:12px;padding:12px;background:#24252b;border-left:4px solid var(--acid);overflow-wrap:anywhere"></div><div class="rack"><input id="title" aria-label="Project name" value="Untitled groove" maxlength="45"><button class="primary" id="play">▶ Play</button><button id="saveWav" title="Download all selected bars as a 24-bit stereo WAV">Save as WAV ↓</button><span id="clock">1.01</span><label><input id="bpm" type="number" min="50" max="220" value="126"><small>BPM</small></label><label><small id="sw">Swing 0%</small><input type="range" id="swing" min="0" max="60" value="0"></label><select id="length" aria-label="Pattern length"><option value="1">1 bar</option><option value="2">2 bars</option><option selected value="4">4 bars</option><option value="8">8 bars</option></select><button class="push" id="help">Quick guide</button></div>
 <div class="row kits"><small>Kit</small><select id="kitChoice" aria-label="Starter kit"><option value="0">Tight House</option><option value="1">Latin Percussion</option><option value="2">Acoustic Room</option></select><button id="loadKit">Apply kit</button><button id="kitSave">Save kit ↓</button><button id="kitLoad">Open kit</button><button class="push" id="mixer">Mixer</button></div>
 <input type="file" id="directories" hidden webkitdirectory multiple><input type="file" id="kitFile" hidden accept=".gkit">
 <div class="layout"><section><div class="tools"><small>Bar</small><div id="barBtns"></div><button id="follow" class="active">Follow</button><span class="push"></span><button id="copy">Copy bar</button><button id="paste" disabled>Paste</button><button id="undo" disabled>Undo</button><button id="clear">Clear bar</button></div>
@@ -117,7 +117,7 @@ button{padding:8px}
 <p>32 edited CC0 recordings from <a href="https://versilian-studios.com/virtuosity-drums/" target="_blank" rel="noopener">Virtuosity Drums</a> and <a href="https://freepats.zenvoid.org/Percussion/world-and-rare-percussion.html" target="_blank" rel="noopener">FreePats</a>.</p></aside></div>
 <section class="edit"><div><small>Sample editor</small><h2 id="selected" style="margin:6px 0"></h2><button id="preview" class="mini">▶ Audition</button></div><canvas width="620" height="156" id="wave"></canvas><div class="row" id="knobs"></div><button id="bounce">Save hit +</button></section>
 <footer><span id="status" role="status">Ready</span><span class="push" id="autosave"></span></footer>
-<input type="file" id="files" multiple hidden accept="audio/*,.aif,.aiff,.wav,.mp3,.flac"><input type="file" id="project" hidden accept=".groove,.json">
+<input type="file" id="files" multiple hidden accept=".groove,audio/*,.aif,.aiff,.wav,.mp3,.flac"><input type="file" id="project" hidden>
 <dialog id="info"><h2>From Windows to Logic Pro</h2><p>1. Start with Tight House or apply a different kit. Scroll the grid for lanes 9–16. Apply kit replaces sounds and mix settings while keeping your steps. Save kit exports a reusable .gkit file. Stars stay with the project. You can import your own cleared hits too. Select a lane, then click a sample name to assign it. The play icon previews the raw hit. *Format support depends on your browser. Use WAV for portability.</p><p>2. Click steps, then press Space to play or stop. Shift-click cycles hit strength. Copy a bar and paste into another. Shorter lengths hide unused bars without deleting them.</p><p>3. Save hit creates a processed WAV in your bank. Save project downloads a .groove file with your entire bank and pattern. If Save as… appears, you can choose a synced Drive folder directly. Otherwise upload the file to a permitted Drive folder, then choose Open on your Mac. Autosave stays in this browser only.</p><p>4. Save as WAV opens a preview with a download link and exports the full sequence at the selected bar length. Mute and solo apply. For individual tracks, export the Logic pack and unzip it. Drag the stems to separate Logic tracks at the same start point, or map the numbered kit files to their MIDI notes in Drum Machine Designer and import the MIDI. Match the tempo and leave swing off in Logic because timing is already included.</p><button class="primary" onclick="this.closest('dialog').close()">Got it</button></dialog>
 <dialog id="options"><h2>Export to Logic</h2><p id="summary"></p><button id="pack" class="primary">Logic pack · ZIP</button><button id="loop">Loop · WAV</button><button id="midi">Pattern · MIDI</button><p>Pack includes a stereo loop, separate stems, processed one-shots and MIDI. Muted and inactive solo lanes are excluded. WAV files are 24-bit / 48 kHz.</p><button onclick="this.closest('dialog').close()">Close</button></dialog>
 </main>
@@ -142,19 +142,19 @@ function blank(){return {version:2,title:'Untitled groove',bpm:126,swing:0,bars:
 let p=blank(),sel=0,page=0,buffers=[],clip,history=[],follow=true,ctx,playing=false,step=0,next,interval,epoch=0,db,timer,revision=0,voices=new Set(),busy=false;
 const say=t=>$('status').textContent=t,el=(tag,cls,txt)=>{let e=document.createElement(tag);e.className=cls;e.textContent=txt;return e};
 function button(s,cls,fn,title=s){let e=el('button',cls,s);e.title=title;e.onclick=fn;return e}
-function change(){revision++;$('autosave').textContent='Saving locally…';clearTimeout(timer);timer=setTimeout(persist,350)}
+function change(){draftInUse=true;revision++;$('autosave').textContent='Saving locally…';clearTimeout(timer);timer=setTimeout(persist,350)}
 function persist(){if(!db){$('autosave').textContent='Use Save project to keep changes';return}try{let r=revision,t=db.transaction('data','readwrite');t.objectStore('data').put(p,'last');t.oncomplete=()=>{if(r===revision)$('autosave').textContent='● Autosaved in this browser'};t.onabort=()=> $('autosave').textContent='Local save failed · Save project now'}catch{$('autosave').textContent='Use Save project'}}
 function snapshot(){history.push(JSON.parse(JSON.stringify(p.lanes)));if(history.length>60)history.shift();$('undo').disabled=false}
 function bars(){let b=$('barBtns');b.replaceChildren();for(let j=0;j<p.bars;j++)b.append(button(j+1,page===j?'active':'',()=>{page=j;if(playing)follow=false;grid()}));$('follow').classList.toggle('active',follow);$('paste').disabled=!clip;$('undo').disabled=!history.length}
 function grid(){mixer();bars();let g=$('grid');g.replaceChildren();let top=el('div','line','');top.append(el('small','','Instrument'));for(let i=0;i<16;i++)top.append(el('span',i%4?'':'beat',i+1));g.append(top);
 p.lanes.forEach((l,i)=>{let row=el('div','line',''),lane=el('div','lane','');row.style.setProperty('--c',colors[i]);let n=button(names[i],'name '+(sel===i?'selected':''),()=>{sel=i;draw();if(l.id>=0&&!playing)audition(i)});n.append(el('em','',p.bank[l.id]?.name||'+ Assign'));lane.append(n);for(let k of ['m','s'])lane.append(button(k.toUpperCase(),l[k]?'active':'',()=>{snapshot();l[k]=!l[k];grid();change()},(k==='m'?'Mute ':'Solo ')+names[i]));row.append(lane);
 for(let j=0;j<16;j++){let a=page*16+j,v=l.h[a],b=button('','step'+(v?' hit':''),e=>{snapshot();l.h[a]=e.shiftKey?({0:40,40:75,75:100,100:127,127:40}[v]||40):v?0:100;sel=i;draw();change();if(l.h[a]&&!playing)audition(i,l.h[a])},names[i]+' · Step '+(j+1)+' · '+v);b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',!!v);b.style.setProperty('--v',v/1.27+'%');row.append(b)}g.append(row)})}
-function bank(){let l=p.lanes[sel];$('count').textContent=p.bank.length;$('hint').textContent=p.bank.length?'Click a name to assign to '+names[sel]+'.':'Start with individual drum hits. Your files stay on this device.';$('bank').replaceChildren();p.bank.forEach((a,i)=>{if(starsOnly&&!a.star||$('category').value&&$('category').value!==categories[0]&&typeOf(a)!==$('category').value)return;if(!(a.name+' '+typeOf(a)).toLowerCase().includes($('search').value.toLowerCase()))return;let r=el('div','row','');r.append(button(a.star?'★':'☆','mini star',()=>{a.star=!a.star;bank();change()},'Favourite '+a.name),button('▶','mini',()=>audition(sel,127,i),'Preview '+a.name),button(a.name,'assign '+(l.id===i?'active':''),()=>{snapshot();l.id=i;draw();change();if(!playing)audition(sel)}),button('×','mini',()=>{if(!confirm('Remove '+a.name+' from this project and unassign it?'))return;p.bank.splice(i,1);buffers.splice(i,1);for(let x of p.lanes)if(x.id>=i)x.id=x.id===i?-1:x.id-1;history=[];draw();change()},'Remove sample'));if(a.source&&sounds.some(s=>s.source===a.source))r.lastElementChild.remove();$('bank').append(r)})}
+function bank(){let l=p.lanes[sel];$('count').textContent=p.bank.length;$('hint').textContent=p.bank.length?'Click a name to assign to '+names[sel]+'.':'Start with individual drum hits. Your files stay on this device.';$('bank').replaceChildren();p.bank.forEach((a,i)=>{if(starsOnly&&!a.star||$('category').value&&$('category').value!==categories[0]&&typeOf(a)!==$('category').value)return;if(!(a.name+' '+typeOf(a)).toLowerCase().includes($('search').value.toLowerCase()))return;let r=el('div','row','');r.append(button(a.star?'★':'☆','mini star',()=>{a.star=!a.star;bank();change()},'Favourite '+a.name),button('▶','mini',()=>audition(sel,127,i),'Preview '+a.name),button(a.name,'assign '+(l.id===i?'active':''),()=>{if(!buffers[i])return notice('Please reimport '+a.name);snapshot();l.id=i;draw();change();if(!playing)audition(sel)}),button('×','mini',()=>{if(!confirm('Remove '+a.name+' from this project and unassign it?'))return;p.bank.splice(i,1);buffers.splice(i,1);for(let x of p.lanes)if(x.id>=i)x.id=x.id===i?-1:x.id-1;history=[];draw();change()},'Remove sample'));if(a.source&&sounds.some(s=>s.source===a.source))r.lastElementChild.remove();$('bank').append(r)})}
 function wave(){let c=$('wave').getContext('2d'),l=p.lanes[sel],a=buffers[l.id]?.getChannelData(0);c.clearRect(0,0,620,156);c.fillStyle='#41434b';c.fillRect(0,78,620,1);if(!a)return;for(let i=0;i<620;i++){let peak=0;for(let k=Math.floor(i*a.length/620);k<(i+1)*a.length/620;k++)peak=Math.max(peak,Math.abs(a[k]));c.fillStyle=i<6.2*l.start||i>=6.2*(l.start+(100-l.start)*l.tail/100)?'#434549':colors[sel];c.fillRect(i,78-peak*76,1,Math.max(1,152*peak))}}
 function draw(){grid();bank();wave();$('selected').textContent=names[sel];$('selected').style.color=colors[sel];$('knobs').replaceChildren();let l=p.lanes[sel];for(let [key,name,min,max,def,unit] of params){let label=el('label','',''),cap=el('small','',name+' '+l[key]+unit),input=document.createElement('input');Object.assign(input,{type:'range',min,max,value:l[key]});input.onpointerdown=snapshot;input.oninput=()=>{l[key]=+input.value;cap.textContent=name+' '+l[key]+unit;change();wave();mixer()};input.ondblclick=()=>{input.value=def;input.oninput()};label.append(cap,input);$('knobs').append(label)}}
 function audio(){if(!ctx)ctx=new AudioContext();if(ctx.state==='suspended')ctx.resume();return ctx}
 function hit(c,l,v,t,raw=false){let b=buffers[l.id];if(!b)return;let src=c.createBufferSource(),gain=c.createGain(),pan=c.createStereoPanner();src.buffer=b;let offset=raw?0:b.duration*l.start/100,rate=raw?1:2**(l.pitch/12),dur=(b.duration-offset)*(raw?1:l.tail/100)/rate,vol=raw ? .7 : l.level/100*v/127;src.playbackRate.value=rate;pan.pan.value=raw?0:l.pan/100;gain.gain.setValueAtTime(vol,t);gain.gain.setValueAtTime(vol,t+Math.max(0,dur-.005));gain.gain.linearRampToValueAtTime(0,t+dur);src.connect(gain).connect(pan).connect(c===ctx&&!raw?outputFor(l):c.destination);src.start(t,offset);src.stop(t+dur);if(c===ctx){voices.add(src);src.onended=()=>voices.delete(src)}}
-function audition(i,v=100,id=-1){let l=id<0?p.lanes[i]:{id};if(l.id<0)return say('Assign a sample to '+names[i]+' from the bank.');let c=audio();hit(c,l,v,c.currentTime,id>=0);say('Preview · '+p.bank[l.id].name)}
+function audition(i,v=100,id=-1){let l=id<0?p.lanes[i]:{id};if(!buffers[l.id])return say('Assign a sample to '+names[i]+' from the bank.');let c=audio();hit(c,l,v,c.currentTime,id>=0);say('Preview · '+p.bank[l.id].name)}
 const active=i=>!p.lanes[i].m&&(!p.lanes.some(l=>l.s)||p.lanes[i].s),tick=()=>15/p.bpm,delay=j=>j%2?p.swing/100:0;
 function stop(){playing=false;epoch++;clearInterval(interval);for(let s of voices)s.stop();voices.clear();$('play').textContent='▶ Play';$('clock').textContent='1.01';document.querySelectorAll('.now').forEach(e=>e.classList.remove('now'))}
 // Schedule audio on the audio clock and update the visible step separately.
@@ -172,19 +172,86 @@ $('follow').onclick=()=>{follow=!follow;bars()};$('copy').onclick=()=>{clip=p.la
 $('title').oninput=e=>{p.title=e.target.value;change()};$('bpm').onchange=e=>{p.bpm=Math.min(220,Math.max(50,Math.round(+e.target.value)||126));e.target.value=p.bpm;change()};$('length').onchange=e=>{stop();p.bars=+e.target.value;page=0;grid();change()};$('swing').oninput=e=>{p.swing=+e.target.value;$('sw').textContent='Swing '+p.swing+'%';change()};$('help').onclick=()=>$('info').showModal();$('search').oninput=bank;$('preview').onclick=()=>audition(sel);$('add').onclick=()=>$('files').click();$('open').onclick=()=>$('project').click();
 function dataURL(blob){return new Promise((resolve,reject)=>{let f=new FileReader();f.onload=()=>resolve(f.result);f.onerror=reject;f.readAsDataURL(blob)})}
 const decode=async data=>{let b=await new OfflineAudioContext(2,1,48000).decodeAudioData(data);if(b.duration>30||b.numberOfChannels>2)throw Error('Use mono or stereo hits under 30 seconds');return b};
-function loadData(s){if(typeof s!=='string'||!/^data:[^,]*;base64,/.test(s))throw Error('Invalid sample');return decode(Uint8Array.from(atob(s.split(',')[1]),x=>x.charCodeAt(0)).buffer)}
+// Read standard PCM directly so saved kits do not depend on native codecs.
+function pcm(bytes){
+ const d=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+ if(d.byteLength<44||d.getUint32(0)!==0x52494646||d.getUint32(8)!==0x57415645)return;
+ let channels,hz,bits,at,size;
+ for(let o=12;o+8<=bytes.length;){
+  const tag=d.getUint32(o),n=d.getUint32(o+4,true);o+=8;
+  if(o+n>bytes.length)return;
+  if(tag===0x666d7420&&n>=16){
+   if(d.getUint16(o,true)!==1)return;
+   channels=d.getUint16(o+2,true);hz=d.getUint32(o+4,true);bits=d.getUint16(o+14,true);
+  }
+  if(tag===0x64617461){at=o;size=n;break}
+  o+=n+(n&1);
+ }
+ if(!at||![16,24].includes(bits)||![1,2].includes(channels)||![44100,48000].includes(hz))return;
+ const stride=channels*bits/8,frames=Math.floor(size/stride);
+ if(frames<1||frames>hz*30)return;
+ const out=new AudioBuffer({numberOfChannels:channels,length:frames,sampleRate:hz});
+ for(let c=0;c<channels;c++){
+  const dst=out.getChannelData(c);
+  for(let j=0,k=at+c*bits/8;j<frames;j++,k+=stride)
+   dst[j]=bits===16?d.getInt16(k,true)/32768:(d.getInt8(k+2)*65536+d.getUint16(k,true))/8388608;
+ }
+ return out;
+}
+async function loadData(s){
+ if(typeof s!=='string'||!/^data:[^,]*;base64,/.test(s))throw Error('Invalid sample');
+ const raw=atob(s.slice(s.indexOf(',')+1)),u=new Uint8Array(raw.length);
+ for(let j=0;j<raw.length;j++)u[j]=raw.charCodeAt(j);
+ if(typeof AudioBuffer==='function'){const b=pcm(u);if(b)return b}
+ return decode(u.buffer);
+}
+function notice(msg){$('notice').hidden=!msg;$('notice').textContent=msg}
+let draftInUse=false;
 async function task(fn){if(busy)return;busy=true;try{document.querySelector('main').inert=true;stop();await fn()}catch(e){say('Could not finish · '+e.message)}finally{busy=false;document.querySelector('main').inert=false}}
-function add(files){task(async()=>{resetFilters();let n=0,skip=0;for(let f of files){say('Loading '+f.name);try{if(f.size>12000000||p.bank.length>=256||buffers.reduce((n,b)=>n+b.duration*b.numberOfChannels,0)>420)throw Error();let b=await decode(await f.arrayBuffer()),data=await dataURL(f);p.bank.push({name:f.name,data});buffers.push(b);n++}catch{skip++}}$('search').value='';draw();change();say(n+' added · Select a lane and click a sample name.'+(skip?' Skipped '+skip+' · use small packs (≤256 hits total, 420 channel-seconds, ≤30s and 12 MB each).':''))})}
-$('files').onchange=e=>{add([...e.target.files]);e.target.value=''};document.ondragover=e=>{e.preventDefault();$('add').classList.add('over')};document.ondragleave=()=>$('add').classList.remove('over');document.ondrop=e=>{e.preventDefault();$('add').classList.remove('over');let f=[...e.dataTransfer.files];if(f.length===1&&f[0].name.endsWith('.groove'))openFile(f[0]);else add(f)};
+function add(files){if(files.length===1&&/\.(groove|json)$/i.test(files[0].name))return openFile(files[0]);task(async()=>{resetFilters();let n=0,skip=0;for(let f of files){say('Loading '+f.name);try{if(f.size>12000000||p.bank.length>=256||buffers.reduce((n,b)=>n+(b?b.duration*b.numberOfChannels:0),0)>420)throw Error();let b=await decode(await f.arrayBuffer()),data=await dataURL(f);p.bank.push({name:f.name,data});buffers.push(b);n++}catch{skip++}}$('search').value='';draw();change();say(n+' added · Select a lane and click a sample name.'+(skip?' Skipped '+skip+' · use small packs (≤256 hits total, 420 channel-seconds, ≤30s and 12 MB each).':''))})}
+$('files').onchange=e=>{add([...e.target.files]);e.target.value=''};document.ondragover=e=>{e.preventDefault();$('add').classList.add('over')};document.ondragleave=()=>$('add').classList.remove('over');document.ondrop=e=>{e.preventDefault();$('add').classList.remove('over');let f=[...e.dataTransfer.files];if(f.length===1&&/\.(groove|json)(\.txt)?$/i.test(f[0].name))openFile(f[0]);else add(f)};
 function assert(ok){if(!ok)throw Error('Invalid Groove Studio project')}
-async function restore(q){
+async function restore(q,fromFile=false){
+ const legacy=q?.version===1;
  if(q.version===1&&q.lanes?.length===8){q.lanes.push(...blank().lanes.slice(8));q.version=2}
  assert(q.version===2&&typeof q.title==='string'&&Number.isInteger(q.bpm)&&q.bpm>=50&&q.bpm<=220&&[1,2,4,8].includes(q.bars)&&Number.isInteger(q.swing)&&q.swing>=0&&q.swing<=60&&Array.isArray(q.bank)&&Array.isArray(q.lanes)&&q.lanes.length===16);for(let l of q.lanes){assert(Number.isInteger(l.id)&&l.id>=-1&&l.id<q.bank.length&&typeof l.m==='boolean'&&typeof l.s==='boolean'&&Array.isArray(l.h)&&l.h.length===128&&l.h.every(v=>Number.isInteger(v)&&v>=0&&v<=127)&&params.every(([k,,a,b])=>Number.isInteger(l[k])&&l[k]>=a&&l[k]<=b))}
-builtIns(q);let bb=[];for(let s of q.bank){assert(typeof s.name==='string');bb.push(await loadData(s.data))}
-p=q;buffers=bb;resetFilters();page=sel=0;history=[];clip=null;$('title').value=p.title;$('bpm').value=p.bpm;$('length').value=p.bars;$('swing').value=p.swing;$('sw').textContent='Swing '+p.swing+'%';$('search').value='';draw();say(p.bank.length?'Project ready':'Import your first drum hit to begin.')}
-function replaceOK(){return !p.bank.length&&!p.lanes.some(l=>l.h.some(Boolean))||confirm('Replace this browser draft? Save project first if you need a copy.')}
-function openFile(f){if(f&&replaceOK())task(async()=>{await restore(JSON.parse(await f.text()));change()})}
-$('project').onchange=e=>{openFile(e.target.files[0]);e.target.value=''};$('fresh').onclick=()=>{if(replaceOK())task(async()=>{let q=starter();if(p.bank.length&&confirm('Keep the current sample bank and kit settings?')){q.bank=p.bank;q.lanes=p.lanes.map(l=>({...l,m:false,s:false,h:Array(128).fill(0)}))}await restore(q);change()})};
+builtIns(q);
+const bb=[],failed=[];
+for(const sample of q.bank){
+ assert(typeof sample.name==='string');
+ try{bb.push(await loadData(sample.data))}
+ catch{failed.push(sample.name);bb.push(null)}
+}
+if(failed.length){
+ if(!fromFile)throw Error('Unreadable audio: '+failed.join(', '));
+ for(const l of q.lanes)if(l.id>=0&&!bb[l.id])l.id=-1;
+}
+$('mix').hidden=true;$('grid').hidden=false;$('mixer').textContent='Mixer';$('mixer').classList.remove('active');
+$('grid').scrollTop=0;$('grid').scrollLeft=0;$('bank').scrollTop=0;
+p=q;buffers=bb;resetFilters();page=sel=0;history=[];clip=null;$('title').value=p.title;$('bpm').value=p.bpm;$('length').value=p.bars;$('swing').value=p.swing;$('sw').textContent='Swing '+p.swing+'%';$('search').value='';draw();say('Project ready');
+if(fromFile||legacy){
+ const hits=q.lanes.reduce((n,l)=>n+l.h.slice(0,q.bars*16).filter(Boolean).length,0);
+ notice((legacy?'V1 project converted · ':'Project opened · ')+q.title+' · '+q.bars+' bars · '+q.bpm+' BPM · '+hits+' hits'+(failed.length?' · Reassign unreadable samples: '+failed.join(', '):''));
+}else notice('');
+}
+function replaceOK(){return !draftInUse||confirm('Replace this browser draft? Save project first if you need a copy.')}
+function openFile(f){
+ if(!f||busy)return;
+ if(!replaceOK()){notice('Open cancelled. Your current draft is unchanged.');return}
+ return task(async()=>{
+  notice('Opening '+f.name+'…');
+  try{
+   if(/\.(wav|mid|gkit|zip)$/i.test(f.name))throw Error('Choose the .groove file from Save project. Audio exports do not contain the editable grid.');
+   const txt=await f.text();
+   let q;
+   try{q=JSON.parse(txt.replace(/^\uFEFF/,''))}catch{throw Error('Choose a complete .groove project file.')}
+   await restore(q,true);
+   change();
+  }catch(err){notice('Could not open '+f.name+' · '+err.message)}
+ });
+}
+$('project').onchange=e=>{const file=e.target.files[0];e.target.value='';return openFile(file)};
+$('fresh').onclick=()=>{if(replaceOK())task(async()=>{let q=starter();if(p.bank.length&&confirm('Keep the current sample bank and kit settings?')){q.bank=p.bank;q.lanes=p.lanes.map(l=>({...l,m:false,s:false,h:Array(128).fill(0)}))}await restore(q);change()})};
 function save(blob,ext){let link=el('a','',''),u=URL.createObjectURL(blob);link.href=u;link.download=(p.title.trim().replace(/[^a-z0-9_-]+/ig,'_')||'Groove')+'_'+p.bpm+'bpm'+ext;link.click();setTimeout(()=>URL.revokeObjectURL(u),60000);say('Download prepared · '+link.download)}
 function projectBlob(){
  return new Blob([JSON.stringify(p)],{type:'application/octet-stream'})
@@ -405,7 +472,7 @@ let started=false;document.querySelector('main').inert=true;
 function init(q){
  if(started)return;
  started=true;
- task(async()=>{await restore(q||starter());say(q?'Draft restored · 16 channels':'Tight House loaded · Click steps to write your groove.')});
+ task(async()=>{draftInUse=!!q;try{await restore(q||starter())}catch(e){notice('Draft could not load · '+e.message+' · Choose Open project.');return}say(q?'Draft restored · 16 channels':'Tight House loaded · Click steps to write your groove.')});
 }
 
 try{let req=indexedDB.open('bevvanGroove1',1);req.onupgradeneeded=()=>req.result.createObjectStore('data');req.onsuccess=()=>{db=req.result;let r=db.transaction('data').objectStore('data').get('last');r.onsuccess=()=>init(r.result);r.onerror=()=>init()};req.onerror=()=>init();req.onblocked=()=>init()}catch{init()}
